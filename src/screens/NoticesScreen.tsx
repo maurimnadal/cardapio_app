@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton } from "../components/PrimaryButton";
@@ -15,11 +15,13 @@ export function NoticesScreen() {
   const [titulo, setTitulo] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const isServer = user?.tipo === "servidor";
 
   function handleAddNotice() {
     if (!titulo.trim() || !mensagem.trim()) {
       setError("Informe título e mensagem do aviso.");
+      setSuccess("");
       return;
     }
 
@@ -31,6 +33,12 @@ export function NoticesScreen() {
     setTitulo("");
     setMensagem("");
     setError("");
+    setSuccess("Aviso incluído com sucesso.");
+  }
+
+  function handleDeleteNotice(noticeId: string) {
+    deleteNotice(noticeId);
+    setSuccess("Aviso excluído com sucesso.");
   }
 
   return (
@@ -61,6 +69,7 @@ export function NoticesScreen() {
               value={mensagem}
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
+            {success ? <Text style={styles.success}>{success}</Text> : null}
             <PrimaryButton onPress={handleAddNotice} title="Incluir aviso" />
           </View>
         ) : null}
@@ -81,7 +90,7 @@ export function NoticesScreen() {
               {isServer ? (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => deleteNotice(item.id)}
+                  onPress={() => handleDeleteNotice(item.id)}
                   style={styles.deleteButton}
                 >
                   <Text style={styles.deleteText}>Excluir</Text>
@@ -114,6 +123,11 @@ const styles = StyleSheet.create({
   },
   error: {
     color: colors.danger,
+    fontSize: 14,
+    fontWeight: "700"
+  },
+  success: {
+    color: colors.primary,
     fontSize: 14,
     fontWeight: "700"
   },

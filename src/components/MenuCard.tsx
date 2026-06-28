@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, radii, spacing } from "../theme";
@@ -11,6 +12,7 @@ type MenuCardProps = {
   favorite?: boolean;
   onToggleFavorite: () => void;
   onShare: () => void;
+  onCopyItems: () => void;
 };
 
 export function MenuCard({
@@ -18,8 +20,26 @@ export function MenuCard({
   highlighted = false,
   favorite = false,
   onToggleFavorite,
-  onShare
+  onShare,
+  onCopyItems
 }: MenuCardProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) {
+      return;
+    }
+
+    const timeout = setTimeout(() => setCopied(false), 1500);
+
+    return () => clearTimeout(timeout);
+  }, [copied]);
+
+  function handleCopy() {
+    onCopyItems();
+    setCopied(true);
+  }
+
   return (
     <View style={[styles.card, highlighted && styles.highlighted]}>
       <View style={styles.header}>
@@ -57,7 +77,24 @@ export function MenuCard({
           <MaterialCommunityIcons name="share-variant" color={colors.primary} size={20} />
           <Text style={styles.actionText}>Compartilhar</Text>
         </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={handleCopy}
+          style={[styles.actionButton, copied && styles.actionButtonCopied]}
+        >
+          <MaterialCommunityIcons
+            name={copied ? "check" : "content-copy"}
+            color={copied ? "#ffffff" : colors.primary}
+            size={20}
+          />
+          <Text style={[styles.actionText, copied && styles.actionTextCopied]}>
+            {copied ? "Itens copiados!" : "Copiar"}
+          </Text>
+        </Pressable>
       </View>
+
+      {copied ? <Text style={styles.copyFeedback}>Itens copiados para a área de transferência.</Text> : null}
     </View>
   );
 }
@@ -146,9 +183,20 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: spacing.sm
   },
+  actionButtonCopied: {
+    backgroundColor: colors.primaryDark
+  },
   actionText: {
     color: colors.primaryDark,
     fontSize: 14,
     fontWeight: "700"
+  },
+  actionTextCopied: {
+    color: "#ffffff"
+  },
+  copyFeedback: {
+    color: colors.primaryDark,
+    fontSize: 13,
+    fontWeight: "600"
   }
 });

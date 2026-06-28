@@ -1,10 +1,11 @@
 import {
-  endOfWeek,
+  addDays,
+  endOfDay,
   format,
   isSameDay,
   isWithinInterval,
   parseISO,
-  startOfWeek
+  startOfDay
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -13,9 +14,9 @@ import { Menu } from "../types/models";
 const mealOrder = ["Café da Manhã", "Almoço", "Jantar", "Lanche"];
 
 export function getCurrentWeekMenus(allMenus: Menu[], referenceDate = new Date()) {
-  const today = referenceDate;
-  const start = startOfWeek(today, { weekStartsOn: 1 });
-  const end = endOfWeek(today, { weekStartsOn: 1 });
+  const today = startOfDay(referenceDate);
+  const start = today;
+  const end = endOfDay(addDays(today, 7));
 
   return allMenus
     .filter((menu) => {
@@ -41,8 +42,19 @@ export function formatMenuDate(date: string) {
   return format(parseISO(date), "EEEE, dd/MM/yyyy", { locale: ptBR });
 }
 
-export function formatShareText(menu: Menu) {
-  const items = menu.itens.map((item) => `- ${item}`).join("\n");
+export function formatShareText(menu: Menu, sharedBy = "Usuário") {
+  const items = menu.itens.map((item) => item).join("\n");
+  const meal = menu.tipoRefeicao.toLowerCase();
+  const dateLabel = formatShareDate(menu.data);
 
-  return `Cardápio do Refeitório\n${menu.tipoRefeicao}\n${formatMenuDate(menu.data)}\n\n${items}`;
+  return `${sharedBy} compartilhou com você o cardápio de ${meal} de ${dateLabel} no refeitório do IFRS:\n\n${items}`;
+}
+
+function formatShareDate(date: string) {
+  const parsedDate = parseISO(date);
+  const weekday = format(parsedDate, "EEEE", { locale: ptBR });
+  const capitalizedWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  const formattedDate = format(parsedDate, "dd/MM/yyyy");
+
+  return `${capitalizedWeekday} dia ${formattedDate}`;
 }

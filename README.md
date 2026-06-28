@@ -2,6 +2,7 @@
 
 Aplicativo mobile para visualização de cardápio, favoritos, notícias e área de gestão.
 
+
 ## Requisitos
 
 - Node.js 18 ou superior
@@ -10,7 +11,7 @@ Aplicativo mobile para visualização de cardápio, favoritos, notícias e área
 
 ## Instalação
 
-1. Clone o repositório
+1. Clone o repositório. Link: https://github.com/maurimnadal/cardapio_app
 2. Entre na pasta do projeto
 3. Instale as dependências:
 

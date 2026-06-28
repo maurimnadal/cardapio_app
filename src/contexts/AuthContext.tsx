@@ -98,9 +98,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
       register: (input) => {
         const normalizedCpf = normalizeCpf(input.cpf);
         const normalizedEmail = input.email.trim().toLowerCase();
+        const trimmedName = input.nome.trim();
+        const trimmedMatricula = input.matricula.trim();
+        const trimmedPassword = input.senha.trim();
         const requiredFields = [
-          input.nome,
-          input.matricula,
+          trimmedName,
+          trimmedMatricula,
           input.email,
           input.cpf,
           input.senha
@@ -110,28 +113,44 @@ export function AuthProvider({ children }: PropsWithChildren) {
           return { ok: false, message: "Preencha todos os campos para concluir o cadastro." };
         }
 
-        const alreadyExists = registeredUsers.some(
-          (candidate) =>
-            normalizeCpf(candidate.cpf) === normalizedCpf ||
-            candidate.email.toLowerCase() === normalizedEmail ||
-            candidate.matricula.toLowerCase() === input.matricula.trim().toLowerCase()
-        );
+        if (trimmedName.length < 2) {
+          return { ok: false, message: "O nome deve ter pelo menos 2 caracteres." };
+        }
 
-        if (alreadyExists) {
-          return { ok: false, message: "CPF, e-mail ou matrícula já cadastrados." };
+        if (trimmedMatricula.length < 3) {
+          return { ok: false, message: "A matrícula deve ter pelo menos 3 caracteres." };
+        }
+
+        if (!isValidEmail(normalizedEmail)) {
+          return { ok: false, message: "Informe um e-mail válido com @ e domínio." };
         }
 
         if (normalizedCpf.length !== 11) {
           return { ok: false, message: "Informe um CPF válido com 11 dígitos." };
         }
 
+        if (trimmedPassword.length < 6) {
+          return { ok: false, message: "A senha deve ter pelo menos 6 caracteres." };
+        }
+
+        const alreadyExists = registeredUsers.some(
+          (candidate) =>
+            normalizeCpf(candidate.cpf) === normalizedCpf ||
+            candidate.email.toLowerCase() === normalizedEmail ||
+            candidate.matricula.toLowerCase() === trimmedMatricula.toLowerCase()
+        );
+
+        if (alreadyExists) {
+          return { ok: false, message: "CPF, e-mail ou matrícula já cadastrados." };
+        }
+
         const newUser: User = {
           id: `u-${Date.now()}`,
-          nome: input.nome.trim(),
-          matricula: input.matricula.trim(),
+          nome: trimmedName,
+          matricula: trimmedMatricula,
           email: normalizedEmail,
           cpf: normalizedCpf,
-          senha: input.senha,
+          senha: trimmedPassword,
           tipo: input.tipo
         };
 
@@ -150,6 +169,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
 function normalizeCpf(value: string) {
   return value.replace(/\D/g, "");
+}
+
+function isValidEmail(email: string) {
+  return /.+@.+\..+/.test(email);
 }
 
 function parseUsers(value: string | null) {
